@@ -52,6 +52,8 @@ class SettingsViewModel : ViewModel {
 		super.init()
 		enableIpv6.observe { (enable) in
 			Core.get().ipv6Enabled = enable!
+			Core.get().config?.setInt(section: "sip", key: "use_ipv6", value: enable! ? 1 : 0)
+			try?Core.get().config?.sync()
 		}
 		encryptionIndex.observe { (position) in
 			try?Core.get().setMediaencryption(newValue: self.encryptionValues[position!])

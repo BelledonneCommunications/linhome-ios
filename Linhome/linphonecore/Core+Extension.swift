@@ -54,6 +54,10 @@ extension Core {
 	public static func getNewOne(autoIterate:Bool = true, reuseConfig: Bool = true) -> Core? { // Singleton initiatlisation
 		do {
 			let config = Config.get(reuse: reuseConfig)
+			if (config.getInt(section: "sip", key: "ipv6_migration_done", defaultValue: 0) != 1) {
+				config.setInt(section: "sip", key: "ipv6_migration_done", value: 1)
+				try?config.sync()
+			}
 			config.setString(section: "sound", key: "local_ring", value: nil)
 			config.setString(section:"storage", key: "call_logs_db_uri",value: FileUtil.sharedContainerUrl().path + "/call_logs.db")
 			let core = try Factory.Instance.createSharedCoreWithConfig(config: config, systemContext: nil, appGroupId: Config.appGroupName, mainCore: !runsInsideExtension() ) // Shared core makes use of the shared space in AppGroup.
