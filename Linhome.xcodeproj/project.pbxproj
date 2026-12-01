@@ -216,6 +216,7 @@
 		C6DC0C2227A03BB3008F950B /* ActionsMethodTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EC9FB224AB3A9000F08AA9 /* ActionsMethodTypes.swift */; };
 		C6DC0C2327A03BB4008F950B /* ActionsMethodTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6EC9FB224AB3A9000F08AA9 /* ActionsMethodTypes.swift */; };
 		C6E24C7E299D13FF00304F6E /* Account+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E24C7D299D13FF00304F6E /* Account+Extension.swift */; };
+		C6CB1A0230E1F2A400B7C0DE /* CallKitBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6CB1A0130E1F2A400B7C0DE /* CallKitBridge.swift */; };
 		C6E24C7F299D17AB00304F6E /* Account+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E24C7D299D13FF00304F6E /* Account+Extension.swift */; };
 		C6E24C80299D17AC00304F6E /* Account+Extension.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E24C7D299D13FF00304F6E /* Account+Extension.swift */; };
 		C6E7B46124E6C62200D7D8E2 /* PlayerControls.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6E7B45F24E6C62200D7D8E2 /* PlayerControls.swift */; };
@@ -461,6 +462,7 @@
 		C6DBA15025101C6E00C2CFBD /* DevicesView~ipad.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = "DevicesView~ipad.xib"; sourceTree = "<group>"; };
 		C6DBA152251091A100C2CFBD /* DeviceCell~ipad.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = "DeviceCell~ipad.xib"; sourceTree = "<group>"; };
 		C6E24C7D299D13FF00304F6E /* Account+Extension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Account+Extension.swift"; sourceTree = "<group>"; };
+		C6CB1A0130E1F2A400B7C0DE /* CallKitBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallKitBridge.swift; sourceTree = "<group>"; };
 		C6E7B45F24E6C62200D7D8E2 /* PlayerControls.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerControls.swift; sourceTree = "<group>"; };
 		C6E7B46024E6C62200D7D8E2 /* PlayerControls.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = PlayerControls.xib; sourceTree = "<group>"; };
 		C6E7B46324E6EBD600D7D8E2 /* PlayerView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = PlayerView.swift; sourceTree = "<group>"; };
@@ -889,6 +891,7 @@
 				C648FA4024A2400900D9B92D /* AccountCreator+Extension.swift */,
 				C6DBA147250FB81A00C2CFBD /* RegistrationState+Extension.swift */,
 				C6E24C7D299D13FF00304F6E /* Account+Extension.swift */,
+				C6CB1A0130E1F2A400B7C0DE /* CallKitBridge.swift */,
 			);
 			path = linphonecore;
 			sourceTree = "<group>";
@@ -1582,6 +1585,7 @@
 				C6A9D77E24A93BE9005B58C4 /* SettingsViewModel.swift in Sources */,
 				C6864A61255C14F7005F65A2 /* VibratorHelper.swift in Sources */,
 				C656921C29829AE7001FEF7D /* GSMActivityHelper.swift in Sources */,
+				C6CB1A0230E1F2A400B7C0DE /* CallKitBridge.swift in Sources */,
 				C6C2BD792523D0B60035857B /* HistoryCell.swift in Sources */,
 				C648FA5324A32EA200D9B92D /* CreateLinhomeAccountViewModel.swift in Sources */,
 				C6E7B46124E6C62200D7D8E2 /* PlayerControls.swift in Sources */,
@@ -2010,7 +2014,7 @@
 			repositoryURL = "https://gitlab.linphone.org/BC/public/linphone-sdk-swift-ios.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 5.4.120;
+				minimumVersion = 5.5.39;
 			};
 		};
 		C616A7542E86DB0700595F80 /* XCRemoteSwiftPackageReference "linphone-sdk-swift-ios" */ = {

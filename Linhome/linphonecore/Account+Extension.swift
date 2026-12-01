@@ -24,12 +24,17 @@ import linphonesw
 extension Account {
 	
 	public func configurePushNotificationParameters() {
+		let callKit = !Core.runsInsideExtension() && CorePreferences.them.callKitEnabled
 		params?.clone().map {newParams in
 			newParams.pushNotificationConfig?.provider = Config.pushProvider
 			newParams.pushNotificationConfig?.remotePushInterval = "\(Config.pushNotificationsInterval)"
-			newParams.pushNotificationAllowed = false // Disable PushKit (CallKit notifications)
-			newParams.remotePushNotificationAllowed = true // Enable Remote notifications
-			newParams.pushNotificationConfig?.voipToken = nil // Forces removal of voip notification service in SDK.
+			newParams.pushNotificationAllowed = callKit
+			newParams.remotePushNotificationAllowed = true
+			if (!callKit) {
+				newParams.pushNotificationConfig?.voipToken = nil
+			} else if let voipToken = Core.get().pushNotificationConfig?.voipToken, !voipToken.isEmpty {
+				newParams.pushNotificationConfig?.voipToken = voipToken
+			}
 			params = newParams
 		}
 		refreshRegister()

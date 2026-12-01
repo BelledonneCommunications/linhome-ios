@@ -93,6 +93,21 @@ class CorePreferences {
 	var flexiApiTimeOutSeconds: Int {
 		get  { return config.getInt(section: "assistant", key: "flexiapi_token_request_timeout_seconds",defaultValue: 10) }
 	}
+	
+	var callKitEnabled: Bool {
+		get { return UserDefaults.standard.bool(forKey: "callkit_enabled") }
+		set {
+			UserDefaults.standard.set(newValue, forKey: "callkit_enabled")
+			if (newValue) {
+				voipPushMayBeRegistered = true
+			}
+		}
+	}
+	
+	var voipPushMayBeRegistered: Bool {
+		get { return UserDefaults.standard.bool(forKey: "voip_push_may_be_registered") }
+		set { UserDefaults.standard.set(newValue, forKey: "voip_push_may_be_registered") }
+	}
 			
 }
 

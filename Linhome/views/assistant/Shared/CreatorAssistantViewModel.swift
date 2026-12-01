@@ -135,7 +135,9 @@ class CreatorAssistantViewModel : ViewModel {
 		}
 		
 		if let pushConfig = Core.get().pushNotificationConfig {
-			Core.get().pushNotificationConfig?.voipToken = nil
+			if (!CorePreferences.them.callKitEnabled) {
+				Core.get().pushNotificationConfig?.voipToken = nil
+			}
 			Core.get().pushNotificationConfig?.provider = Config.pushProvider
 			accountCreator.pnProvider = pushConfig.provider
 			accountCreator.pnParam = "\(pushConfig.teamId!).\(Bundle.main.bundleIdentifier!).remote"

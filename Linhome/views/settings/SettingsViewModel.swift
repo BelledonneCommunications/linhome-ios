@@ -47,6 +47,8 @@ class SettingsViewModel : ViewModel {
     // Show latest snapshot in device
     let showLatestSnapshot = MutableLiveData(CorePreferences.them.showLatestSnapshot)
 
+	let callKitEnabled = MutableLiveData(CorePreferences.them.callKitEnabled)
+
 	
 	override init() {
 		super.init()
@@ -63,6 +65,9 @@ class SettingsViewModel : ViewModel {
 		}
 		showLatestSnapshot.observe { (enable) in
 			CorePreferences.them.showLatestSnapshot = enable!
+		}
+		callKitEnabled.observe { (enable) in
+			CallKitBridge.it.setEnabled(enable == true)
 		}
 		audioCodecs = initCodecsList(payloads: Core.get().audioPayloadTypes.filter{
 			CorePreferences.availableAudioCodecs.contains($0.mimeType.lowercased())

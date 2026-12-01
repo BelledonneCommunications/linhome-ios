@@ -64,6 +64,8 @@ class SettingsView: MainViewContent, MFMailComposeViewControllerDelegate {
 		
 		
 		let _ = SettingSwitch.addOne(titleText: Texts.get("enable_ipv6"), subtitleText: nil, targetVC: self, liveValue: model.enableIpv6, form: form, liveCollapsed: nil)
+
+		let _ = SettingSwitch.addOne(titleText: Texts.get("settings_callkit"), subtitleText: Texts.get("settings_callkit_desc"), targetVC: self, liveValue: model.callKitEnabled, form: form, liveCollapsed: nil)
 		
 		let _ = SettingSpinner.addOne(titleKey: Texts.get("media_encryption"), targetVC: self, liveIndex: model.encryptionIndex, options:model.encryptionLabels, form: form)
 		

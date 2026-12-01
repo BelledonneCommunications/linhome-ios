@@ -41,6 +41,7 @@ class CallViewModel : ViewModel {
 	private var historyEvent : HistoryEvent
 	private var callDelegate :  CallDelegateStub?
 	private var speakerAutoEnabled = false
+	private var callKitMuteObserver : MutableLiveDataOnChangeClosure<Bool>?
 	
 	init (call:Call)  {
 		self.call = call
@@ -91,6 +92,13 @@ class CallViewModel : ViewModel {
 				}
 			})
 		call.addDelegate(delegate: callDelegate!)
+		let muteObserver = MutableLiveDataOnChangeClosure<Bool>({ [weak self] muted in
+			if let muted = muted {
+				self?.microphoneMuted.value = muted
+			}
+		})
+		callKitMuteObserver = muteObserver
+		CallKitBridge.it.microphoneMuted.addObserver(observer: muteObserver)
 		if (videoContent.value != true && call.params?.videoEnabled == true) {
 			call.sendVfuRequest()
 		}
@@ -153,6 +161,8 @@ class CallViewModel : ViewModel {
 	}
 	
 	func end()  {
+		callKitMuteObserver.map { CallKitBridge.it.microphoneMuted.removeObserver(observer: $0) }
+		callKitMuteObserver = nil
 		DispatchQueue.main.async {
 			self.call.removeDelegate(delegate: self.callDelegate!)
 		}
@@ -160,20 +170,29 @@ class CallViewModel : ViewModel {
 	
 	
 	func decline() {
-		try?call.decline(reason: .Declined)
+		if (!CallKitBridge.it.requestEnd(call)) {
+			try?call.decline(reason: .Declined)
+		}
 	}
 	
 	func cancel() {
-		try?call.terminate()
+		if (!CallKitBridge.it.requestEnd(call)) {
+			try?call.terminate()
+		}
 	}
 	
 	func terminate() {
-		try?call.terminate()
+		if (!CallKitBridge.it.requestEnd(call)) {
+			try?call.terminate()
+		}
 	}
 	
 	
 	func toggleMute() {
 		let micEnabled = Core.get().micEnabled
+		if (CallKitBridge.it.requestMute(call, muted: micEnabled)) {
+			return
+		}
 		Core.get().micEnabled = !micEnabled
 		microphoneMuted.value = micEnabled
 	}
@@ -256,7 +275,7 @@ class CallViewModel : ViewModel {
 	func extendedAccept() {
 		if (GSMActivityHelper.it.ongoingGSMCall.value == true) {
 			DialogUtil.toast(textKey: "unable_to_accept_call_gsm_call_in_progress")
-		} else {
+		} else if (!CallKitBridge.it.requestAnswer(call)) {
 			call.extendedAccept(core : Core.get())
 		}
 	}

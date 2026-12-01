@@ -76,7 +76,7 @@ extension Core {
 			}
 			core.setUserAgent()
 			core.pushNotificationEnabled = true
-			core.callkitEnabled = false
+			core.callkitEnabled = !runsInsideExtension() && CorePreferences.them.callKitEnabled
 			return core
 		} catch  {
 			Log.error("Unable to create core \(error)")

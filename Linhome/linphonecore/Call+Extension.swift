@@ -27,31 +27,52 @@ extension Call {
 	func extendedAcceptEarlyMedia(core:Core) {
 		do {
 			let earlyMediaCallParams: CallParams = try core.createCallParams(call: self)
-			earlyMediaCallParams.recordFile = callLog!.getHistoryEvent().mediaFileName!
+			let recordFile = recordingFileName()
+			earlyMediaCallParams.recordFile = recordFile
 			cameraEnabled = false
 			muteAudioPLayBack()
 			try acceptEarlyMediaWithParams(params: earlyMediaCallParams)
-			startRecording()
+			if recordFile != nil {
+				startRecording()
+			}
 		} catch {
 			Log.error("[extendedAcceptEarlyMedia] exception \(error) ")
 		}
 	}
 	
-	func extendedAccept(core:Core) {
+	@discardableResult
+	func extendedAccept(core:Core) -> Bool {
+		guard [Call.State.IncomingReceived, .IncomingEarlyMedia].contains(state) else {
+			Log.error("[extendedAccept] call not answerable in state \(state)")
+			return false
+		}
 		do {
-			let inCallParams: CallParams = try!core.createCallParams(call: self)
-			inCallParams.recordFile = callLog!.getHistoryEvent().mediaFileName!
+			let inCallParams: CallParams = try core.createCallParams(call: self)
+			let recordFile = recordingFileName()
+			inCallParams.recordFile = recordFile
 			cameraEnabled = false
 			unMuteAudioPLayBack()
-			if let device = DeviceStore.it.findDeviceByAddress(address: remoteAddress!) {
-				Core.get().useRfc2833ForDtmf = device.actionsMethodType == "method_dtmf_rfc_4733"
-				Core.get().useInfoForDtmf = device.actionsMethodType == "method_dtmf_sip_info"
+			if let address = remoteAddress, let device = DeviceStore.it.findDeviceByAddress(address: address) {
+				core.useRfc2833ForDtmf = device.actionsMethodType == "method_dtmf_rfc_4733"
+				core.useInfoForDtmf = device.actionsMethodType == "method_dtmf_sip_info"
 			}
 			try acceptWithParams(params: inCallParams)
-			startRecording()
+			if recordFile != nil {
+				startRecording()
+			}
+			return true
 		} catch {
 			Log.error("[extendedAccept] exception \(error) ")
+			return false
 		}
+	}
+	
+	private func recordingFileName() -> String? {
+		guard let fileName = callLog?.getHistoryEvent().mediaFileName, !fileName.isEmpty else {
+			Log.warn("[Call] no recording file for call \(callLog?.callId ?? "")")
+			return nil
+		}
+		return fileName
 	}
 	
 	

@@ -130,14 +130,16 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 							DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(1)) {
 								DialogUtil.toast(textKey: "unable_to_accept_call_gsm_call_in_progress")
 							}
-						} else {
+						} else if (!CallKitBridge.it.requestAnswer(call)) {
 							call.extendedAccept(core : Core.get())
 						}
 						return
 					}
 					if let log = call.callLog, let userDefaults = UserDefaults(suiteName: Config.appGroupName), userDefaults.bool(forKey: "declined_calls_via_notif_\(log.callId)") {
 						Log.info("Declining call Id in app (accept button pressed on notif) : \(log.callId)")
-						try?call.decline(reason: .Declined)
+						if (!CallKitBridge.it.requestEnd(call)) {
+							try?call.decline(reason: .Declined)
+						}
 						return
 					}
 				}
@@ -168,7 +170,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 		
 		requestMirophonePermission()
 		
+		CallKitBridge.it.attach(to: Core.get())
 		Core.get().addDelegate(delegate: self.coreDelegate!)
+		
+		if (application.applicationState == .background && (CorePreferences.them.callKitEnabled || CorePreferences.them.voipPushMayBeRegistered)) {
+			UserDefaults(suiteName: Config.appGroupName)?.setValue(0, forKey: "ACTIVE_SHARED_CORE")
+			try?Core.get().start()
+		}
 		
 		return true
 	}
