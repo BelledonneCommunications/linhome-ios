@@ -45,14 +45,21 @@ class Device  {
 	
 	var friend: Friend? {
 		get {
+			guard let type = type, let actionsMethodType = actionsMethodType, let vCardMethod = Device.deviceActionMethodsTovCardActionMethods()[actionsMethodType] else {
+				Log.error("[Device] unable to create associated vcard, missing type or dtmf method : \(name) \(address)")
+				return nil
+			}
 			do {
 				let friend = try Core.get().createFriend()
 				let _ = try friend.createVcard(name: name)
-				friend.vcard?.addExtendedProperty(name: Device.vcard_device_type_header, value: type!)
+				friend.vcard?.addExtendedProperty(name: Device.vcard_device_type_header, value: type)
 				friend.vcard?.addSipAddress(sipAddress: address)
-				friend.vcard?.addExtendedProperty(name: Device.vcard_action_method_type_header,value: Device.deviceActionMethodsTovCardActionMethods()[actionsMethodType!]!)
+				friend.vcard?.addExtendedProperty(name: Device.vcard_action_method_type_header,value: vCardMethod)
 				actions?.forEach { it in
-					friend.vcard?.addExtendedProperty(name: Device.vcard_actions_list_header,value:it.type! + "~" + it.code!)
+					guard let actionType = it.type, let actionCode = it.code else {
+						return
+					}
+					friend.vcard?.addExtendedProperty(name: Device.vcard_actions_list_header,value:actionType + "~" + actionCode)
 				}
 				try friend.setSubscribesenabled(newValue: false)
 				Log.info("[Device] created vCard for device: \(name) \(address) \(friend.vcard?.asVcard4String()  ?? "nil") \(friend.vcard?.sipAddresses.first?.asString()  ?? "nil")")

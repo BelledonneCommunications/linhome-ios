@@ -2014,7 +2014,7 @@
 			repositoryURL = "https://gitlab.linphone.org/BC/public/linphone-sdk-swift-ios.git";
 			requirement = {
 				kind = upToNextMinorVersion;
-				minimumVersion = 5.5.39;
+				minimumVersion = 5.5.45;
 			};
 		};
 		C616A7542E86DB0700595F80 /* XCRemoteSwiftPackageReference "linphone-sdk-swift-ios" */ = {

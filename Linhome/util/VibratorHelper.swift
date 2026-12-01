@@ -27,18 +27,20 @@ import linphonesw
 class VibratorHelper {
 	
 	static var shouldVibrate = false
+	private static var looping = false
 	
 	static func vibrate(_ force:Bool? = nil) {
 		if (force != nil) {
 			shouldVibrate = force!
 		}
-		if (!shouldVibrate) {
+		if (!shouldVibrate || looping) {
 			return
 		}
-				
+		looping = true
 		AudioServicesPlaySystemSoundWithCompletion(kSystemSoundID_Vibrate) {
 			DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(2)) {
-				if (shouldVibrate && Core.get().currentCall?.state == .IncomingReceived || Core.get().currentCall?.state == .IncomingEarlyMedia) {
+				looping = false
+				if (shouldVibrate && (Core.get().currentCall?.state == .IncomingReceived || Core.get().currentCall?.state == .IncomingEarlyMedia)) {
 					vibrate()
 				}
 			}
