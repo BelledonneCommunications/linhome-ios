@@ -23,6 +23,12 @@ import linphonesw
 import AVFoundation
 import UIKit
 
+struct CallStatsSummary {
+	var audio: [String] = []
+	var video: [String] = []
+	var videoActive = false
+}
+
 class CallViewModel : ViewModel {
 	
 	var call : Call
@@ -37,6 +43,10 @@ class CallViewModel : ViewModel {
 	let microphoneMuted = MutableLiveData(!Core.get().micEnabled)
 	
 	let videoSize = MutableLiveData<CGSize>()
+	
+	let callQuality = MutableLiveData<Float>(-1)
+	let callStats = MutableLiveData(CallStatsSummary())
+	private var qualityTimer: Timer?
 	
 	private var historyEvent : HistoryEvent
 	private var callDelegate :  CallDelegateStub?
@@ -68,6 +78,9 @@ class CallViewModel : ViewModel {
 					self.callState.value = state
 				}
 			},
+			onStatsUpdated : { [weak self] (call: Call, stats: CallStats) -> Void in
+				self?.updateStats(call: call, stats: stats)
+			},
 			onNextVideoFrameDecoded : { (call: Call) -> Void in
 				if let recordingFile = call.params?.recordFile, let mimeType = call.currentParams?.usedVideoPayloadType?.mimeType {
 					Core.get().config?.setString(section: "recording_formats",key: recordingFile,value: mimeType)
@@ -92,6 +105,13 @@ class CallViewModel : ViewModel {
 				}
 			})
 		call.addDelegate(delegate: callDelegate!)
+		refreshQuality()
+		refreshStats()
+		let timer = Timer(timeInterval: 1.0, repeats: true) { [weak self] _ in
+			self?.refreshQuality()
+		}
+		RunLoop.main.add(timer, forMode: .common)
+		qualityTimer = timer
 		let muteObserver = MutableLiveDataOnChangeClosure<Bool>({ [weak self] muted in
 			if let muted = muted {
 				self?.microphoneMuted.value = muted
@@ -160,7 +180,63 @@ class CallViewModel : ViewModel {
 		}
 	}
 	
+	deinit {
+		qualityTimer?.invalidate()
+	}
+	
+	private func refreshQuality() {
+		let quality = call.currentQuality
+		let value: Float = quality.isFinite ? quality : -1
+		if (callQuality.value != value) {
+			callQuality.value = value
+		}
+	}
+	
+	func refreshStats() {
+		[call.audioStats, call.videoStats].compactMap { $0 }.forEach {
+			updateStats(call: call, stats: $0)
+		}
+	}
+	
+	private func updateStats(call: Call, stats: CallStats) {
+		guard let current = call.currentParams, stats.uploadBandwidth.isFinite, stats.downloadBandwidth.isFinite else {
+			return
+		}
+		var summary = callStats.value ?? CallStatsSummary()
+		summary.videoActive = call.params?.videoEnabled == true && current.videoDirection != .Inactive
+		var lines = [
+			codecLine(stats.type == .Video ? current.usedVideoPayloadType : current.usedAudioPayloadType),
+			Texts.get("call_stats_bandwidth", args: [rounded(stats.uploadBandwidth), rounded(stats.downloadBandwidth)]),
+			Texts.get("call_stats_loss_rate", args: [rounded(stats.senderLossRate), rounded(stats.receiverLossRate)])
+		]
+		switch stats.type {
+		case .Audio:
+			lines.append(Texts.get("call_stats_jitter_buffer", args: [rounded(stats.jitterBufferSizeMs)]))
+			summary.audio = lines
+		case .Video:
+			lines.append(Texts.get("call_stats_resolution", args: [current.sentVideoDefinition?.name ?? "-", current.receivedVideoDefinition?.name ?? "-"]))
+			lines.append(Texts.get("call_stats_fps", args: [rounded(current.sentFramerate), rounded(current.receivedFramerate)]))
+			summary.video = lines
+		default:
+			return
+		}
+		callStats.value = summary
+	}
+	
+	private func codecLine(_ payloadType: PayloadType?) -> String {
+		guard let payloadType = payloadType else {
+			return Texts.get("call_stats_codec", args: ["-", "-"])
+		}
+		return Texts.get("call_stats_codec", args: [payloadType.mimeType, "\(payloadType.clockRate / 1000)"])
+	}
+	
+	private func rounded(_ value: Float) -> String {
+		return value.isFinite ? "\(Int(value.rounded()))" : "-"
+	}
+	
 	func end()  {
+		qualityTimer?.invalidate()
+		qualityTimer = nil
 		callKitMuteObserver.map { CallKitBridge.it.microphoneMuted.removeObserver(observer: $0) }
 		callKitMuteObserver = nil
 		DispatchQueue.main.async {

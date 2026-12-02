@@ -28,6 +28,8 @@ class CallInProgressView : GenericCallView {
 	var actionsButtonRow : UIStackView?
 	var durationLabel : UILabel?
 	private var durationTopConstraint: Constraint? = nil
+	private var qualityIndicator: CallQualityIndicator?
+	private weak var statsView: CallStatsView?
 	
 	var chunkVideoOrIcon:ChunkCallVideoOrIcon?
 	var chunkNameAddress:ChunkNameAddress?
@@ -106,6 +108,22 @@ class CallInProgressView : GenericCallView {
 			self.applyDurationLabelConstraints(make)
 		}
 		
+		let indicator = CallQualityIndicator()
+		indicator.barColor = Theme.getColor("color_c")
+		self.view.addSubview(indicator)
+		indicator.snp.makeConstraints { (make) in
+			make.right.equalToSuperview().offset(-20)
+			make.centerY.equalTo(durationLabel!)
+			make.width.height.equalTo(44)
+		}
+		indicator.onClick { [weak self] in
+			self?.showStats()
+		}
+		qualityIndicator = indicator
+		callViewModel?.callQuality.readCurrentAndObserve { [weak indicator] quality in
+			indicator?.level = CallQualityIndicator.level(forQuality: quality ?? -1)
+		}
+		
 		// Call control buttons
 		controlButtonsRow = UIStackView()
 		controlButtonsRow!.axis = .horizontal
@@ -151,6 +169,7 @@ class CallInProgressView : GenericCallView {
 		
 		fullScreenVideo.view.onClick {
 			self.durationLabel!.toggleVisible()
+			self.qualityIndicator?.toggleVisible()
 			self.controlButtonsRow!.toggleVisible()
 			self.actionsButtonRow.map { it in
 				it.toggleVisible()
@@ -159,6 +178,7 @@ class CallInProgressView : GenericCallView {
 		callViewModel!.videoFullScreen.observe { (full) in
 			if (!full!) {
 				self.durationLabel!.forceVisible()
+				self.qualityIndicator?.forceVisible()
 				self.controlButtonsRow!.forceVisible()
 				self.actionsButtonRow.map { it in
 					it.forceVisible()
@@ -174,6 +194,20 @@ class CallInProgressView : GenericCallView {
 		
 	}
 
+	
+	private func showStats() {
+		guard statsView == nil, presentedViewController == nil, let callViewModel = callViewModel else {
+			return
+		}
+		let stats = CallStatsView(callViewModel: callViewModel)
+		statsView = stats
+		present(stats, animated: true)
+	}
+	
+	override func dismiss() {
+		statsView?.close()
+		super.dismiss()
+	}
 	
 	override func updateTopInsets() {
 		super.updateTopInsets()
@@ -197,6 +231,7 @@ class CallInProgressView : GenericCallView {
 				self.applyDurationLabelConstraints(make)
 			}
 			self.durationLabel!.forceVisible()
+			self.qualityIndicator?.forceVisible()
 			self.controlButtonsRow!.forceVisible()
 			self.actionsButtonRow.map { it in
 				it.forceVisible()

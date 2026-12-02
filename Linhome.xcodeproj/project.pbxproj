@@ -80,6 +80,8 @@
 		C646853E24A65DFF0045AA4D /* RemoteQr.xib in Resources */ = {isa = PBXBuildFile; fileRef = C646853C24A65DFE0045AA4D /* RemoteQr.xib */; };
 		C646853F24A65DFF0045AA4D /* RemoteQr.swift in Sources */ = {isa = PBXBuildFile; fileRef = C646853D24A65DFE0045AA4D /* RemoteQr.swift */; };
 		C648F7D624B8531600F3E346 /* ChunkCallTop.swift in Sources */ = {isa = PBXBuildFile; fileRef = C648F7D424B8531600F3E346 /* ChunkCallTop.swift */; };
+		C6CB1A0430E1F2A400B7C0DE /* CallQualityIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6CB1A0330E1F2A400B7C0DE /* CallQualityIndicator.swift */; };
+		C6CB1A0630E1F2A400B7C0DE /* CallStatsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6CB1A0530E1F2A400B7C0DE /* CallStatsView.swift */; };
 		C648F7D724B8531600F3E346 /* ChunkCallTop.xib in Resources */ = {isa = PBXBuildFile; fileRef = C648F7D524B8531600F3E346 /* ChunkCallTop.xib */; };
 		C648F7DA24B8589000F3E346 /* ChunkCallVideoOrIcon.swift in Sources */ = {isa = PBXBuildFile; fileRef = C648F7D824B8589000F3E346 /* ChunkCallVideoOrIcon.swift */; };
 		C648F7E724B9945400F3E346 /* ChunkNameAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = C648F7E624B9945400F3E346 /* ChunkNameAddress.swift */; };
@@ -383,6 +385,8 @@
 		C646853C24A65DFE0045AA4D /* RemoteQr.xib */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.xib; path = RemoteQr.xib; sourceTree = "<group>"; };
 		C646853D24A65DFE0045AA4D /* RemoteQr.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = RemoteQr.swift; sourceTree = "<group>"; };
 		C648F7D424B8531600F3E346 /* ChunkCallTop.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkCallTop.swift; sourceTree = "<group>"; };
+		C6CB1A0330E1F2A400B7C0DE /* CallQualityIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallQualityIndicator.swift; sourceTree = "<group>"; };
+		C6CB1A0530E1F2A400B7C0DE /* CallStatsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CallStatsView.swift; sourceTree = "<group>"; };
 		C648F7D524B8531600F3E346 /* ChunkCallTop.xib */ = {isa = PBXFileReference; lastKnownFileType = file.xib; path = ChunkCallTop.xib; sourceTree = "<group>"; };
 		C648F7D824B8589000F3E346 /* ChunkCallVideoOrIcon.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkCallVideoOrIcon.swift; sourceTree = "<group>"; };
 		C648F7E624B9945400F3E346 /* ChunkNameAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChunkNameAddress.swift; sourceTree = "<group>"; };
@@ -744,6 +748,8 @@
 			isa = PBXGroup;
 			children = (
 				C648F7D424B8531600F3E346 /* ChunkCallTop.swift */,
+				C6CB1A0330E1F2A400B7C0DE /* CallQualityIndicator.swift */,
+				C6CB1A0530E1F2A400B7C0DE /* CallStatsView.swift */,
 				C648F7D524B8531600F3E346 /* ChunkCallTop.xib */,
 				C648F7E624B9945400F3E346 /* ChunkNameAddress.swift */,
 				C648F7D824B8589000F3E346 /* ChunkCallVideoOrIcon.swift */,
@@ -1494,6 +1500,8 @@
 				C646851E24A5BF7B0045AA4D /* ViewModel.swift in Sources */,
 				C648F9EE24A10DCB00D9B92D /* LinhomeAccount.swift in Sources */,
 				C648F7D624B8531600F3E346 /* ChunkCallTop.swift in Sources */,
+				C6CB1A0430E1F2A400B7C0DE /* CallQualityIndicator.swift in Sources */,
+				C6CB1A0630E1F2A400B7C0DE /* CallStatsView.swift in Sources */,
 				C627099B24AF3489000E43D2 /* UIRoundRectButtonWithIcon.swift in Sources */,
 				C648FA0624A1F09500D9B92D /* LTextInput.swift in Sources */,
 				C6FB3829249CFDEE007A6E7B /* TapGestureRecognizer.swift in Sources */,
