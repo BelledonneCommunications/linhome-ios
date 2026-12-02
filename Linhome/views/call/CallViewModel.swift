@@ -47,6 +47,9 @@ class CallViewModel : ViewModel {
 	let callQuality = MutableLiveData<Float>(-1)
 	let callStats = MutableLiveData(CallStatsSummary())
 	private var qualityTimer: Timer?
+	private var routeChangeObserver: NSObjectProtocol?
+	private var speakerWanted: Bool?
+	private static let externalOutputs: [AVAudioSession.Port] = [.headphones, .bluetoothA2DP, .bluetoothHFP, .bluetoothLE, .airPlay, .carAudio, .usbAudio, .HDMI, .lineOut]
 	
 	private var historyEvent : HistoryEvent
 	private var callDelegate :  CallDelegateStub?
@@ -76,6 +79,9 @@ class CallViewModel : ViewModel {
 				}
 				if (state != .Released) {
 					self.callState.value = state
+				}
+				if ([Call.State.Connected, Call.State.StreamsRunning].contains(state)) {
+					self.syncSpeakerState()
 				}
 			},
 			onStatsUpdated : { [weak self] (call: Call, stats: CallStats) -> Void in
@@ -112,6 +118,9 @@ class CallViewModel : ViewModel {
 		}
 		RunLoop.main.add(timer, forMode: .common)
 		qualityTimer = timer
+		routeChangeObserver = NotificationCenter.default.addObserver(forName: AVAudioSession.routeChangeNotification, object: nil, queue: .main) { [weak self] notification in
+			self?.audioRouteChanged(notification)
+		}
 		let muteObserver = MutableLiveDataOnChangeClosure<Bool>({ [weak self] muted in
 			if let muted = muted {
 				self?.microphoneMuted.value = muted
@@ -182,6 +191,32 @@ class CallViewModel : ViewModel {
 	
 	deinit {
 		qualityTimer?.invalidate()
+		routeChangeObserver.map { NotificationCenter.default.removeObserver($0) }
+	}
+	
+	private func audioRouteChanged(_ notification: Notification) {
+		let reasonValue = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+		let reason = reasonValue.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }
+		let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+		if (reason == .override && !outputs.isEmpty) {
+			speakerWanted = speakerOn()
+		} else if (speakerWanted == true && [.categoryChange, .routeConfigurationChange].contains(reason) && outputs.contains(where: { $0.portType == .builtInReceiver }) && !outputs.contains(where: { CallViewModel.externalOutputs.contains($0.portType) }) && AudioHelper.speakerAllowed()) {
+			do {
+				try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+			} catch {
+				Log.error("Unable to restore speaker output \(error)")
+			}
+		} else if ([.newDeviceAvailable, .oldDeviceUnavailable].contains(reason)) {
+			speakerWanted = speakerOn()
+		}
+		syncSpeakerState()
+	}
+	
+	private func syncSpeakerState() {
+		let disabled = !speakerOn()
+		if (speakerDisabled.value != disabled) {
+			speakerDisabled.value = disabled
+		}
 	}
 	
 	private func refreshQuality() {
@@ -237,6 +272,8 @@ class CallViewModel : ViewModel {
 	func end()  {
 		qualityTimer?.invalidate()
 		qualityTimer = nil
+		routeChangeObserver.map { NotificationCenter.default.removeObserver($0) }
+		routeChangeObserver = nil
 		callKitMuteObserver.map { CallKitBridge.it.microphoneMuted.removeObserver(observer: $0) }
 		callKitMuteObserver = nil
 		DispatchQueue.main.async {
@@ -298,6 +335,7 @@ class CallViewModel : ViewModel {
 				} else {
 					try AVAudioSession.sharedInstance().setPreferredInput(AVAudioSession.sharedInstance().availableInputs?.first)
 				}
+				speakerWanted = false
 				speakerDisabled.value = true
 			} catch _ {
 				
@@ -305,6 +343,7 @@ class CallViewModel : ViewModel {
 		} else if (AudioHelper.speakerAllowed()) {
 			do {
 				try AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
+				speakerWanted = true
 				speakerDisabled.value = false
 			} catch _ {
 
