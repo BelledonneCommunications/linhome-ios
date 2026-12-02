@@ -28,7 +28,19 @@ import linphonesw
 
 class NavigationManager {
 	
-	var mainView : MainView?
+	var mainView : MainView? {
+		didSet {
+			guard mainView != nil, pendingNavigation != nil else {
+				return
+			}
+			DispatchQueue.main.async {
+				let pending = self.pendingNavigation
+				self.pendingNavigation = nil
+				pending?()
+			}
+		}
+	}
+	private var pendingNavigation: (() -> Void)? = nil
 	static let it  =  NavigationManager()
 	
 	var viewStack : [ViewWithModel] = []
@@ -53,6 +65,17 @@ class NavigationManager {
 	}
 	
 	func navigateTo<T>(childClass: T.Type, asRoot:Bool = false, argument:Any? = nil) where T: ViewWithModel {
+		if let callArgument = argument as? Pair<Call,[Call.State]>, !callArgument.second.contains(callArgument.first.state) {
+			Log.warn("[Navigation] skipping \(childClass), call is already in state \(callArgument.first.state)")
+			return
+		}
+		guard let mainView = mainView else {
+			Log.warn("[Navigation] main view not ready, deferring navigation to \(childClass)")
+			pendingNavigation = { [weak self] in
+				self?.navigateTo(childClass: childClass, asRoot: asRoot, argument: argument)
+			}
+			return
+		}
 		do {
 			if (playerViewDisplaying) {
 				navigateUp()
@@ -60,14 +83,14 @@ class NavigationManager {
 			self.nextViewArgument = argument
 			let nib = nibName(className: childClass)
 			let child = nib != nil ? childClass.init(nibName: nib, bundle: nil) : childClass.init()
-			child.view.frame = child.isCallView() ? UIScreen.main.bounds : mainView!.content.frame
-			mainView!.addChild(child)
+			child.view.frame = child.isCallView() ? UIScreen.main.bounds : mainView.content.frame
+			mainView.addChild(child)
 			if (child.isCallView()) {
-				mainView!.view.addSubview(child.view)
+				mainView.view.addSubview(child.view)
 			} else {
-				mainView!.content.addSubview(child.view)
+				mainView.content.addSubview(child.view)
 			}
-			child.didMove(toParent: self.mainView!)
+			child.didMove(toParent: mainView)
 			viewStack.last.map {
 				$0.beginAppearanceTransition(false, animated: true)
 			}

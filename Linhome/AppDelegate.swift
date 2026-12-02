@@ -78,16 +78,23 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 		
 		
 		self.window = UIWindow(frame: UIScreen.main.bounds)
-		window?.rootViewController = displayWaitIndicatorIfFromPush() ? MainView() : Splash()
+		window?.rootViewController = (displayWaitIndicatorIfFromPush() || application.applicationState == .background) ? MainView() : Splash()
 		window?.makeKeyAndVisible()
 		
 		coreDelegate = CoreDelegateStub(
 			onGlobalStateChanged: { (core: Core, state: GlobalState, message: String) -> Void in
+				if (state == .On) {
+					core.useStaticPictureAsCamera()
+				}
 				self.coreState.value = state
 			},
 			onCallStateChanged : { (lc: Core, call: Call, cstate: Call.State, message: String) -> Void in
 				
 				Log.error("onCallStateChanged \(cstate)")
+				
+				if ([Call.State.IncomingReceived, Call.State.OutgoingInit].contains(cstate)) {
+					lc.useStaticPictureAsCamera()
+				}
 				
 				if let callId = call.callLog?.callId {
 					Call.requestOwnerShip(callId) // Will release the extension handling
@@ -125,7 +132,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterD
 				if ([Call.State.IncomingReceived, Call.State.IncomingEarlyMedia].contains(call.state)) {
 					if let callId = call.callLog?.callId, let userDefaults = UserDefaults(suiteName: Config.appGroupName), userDefaults.bool(forKey: "accepted_calls_via_notif_"+callId) {
 						Log.info("Accepting call Id in app (accept button pressed on notif) : \(callId)")
-						if (GSMActivityHelper.it.ongoingGSMCall.value == true) {
+						if (GSMActivityHelper.it.otherCallInProgress()) {
 							NavigationManager.it.navigateTo(childClass: CallIncomingView.self, asRoot:false, argument:Pair(call, [Call.State.IncomingReceived, Call.State.IncomingEarlyMedia]))
 							DispatchQueue.main.asyncAfter(deadline: .now() + .seconds(1)) {
 								DialogUtil.toast(textKey: "unable_to_accept_call_gsm_call_in_progress")

@@ -126,6 +126,19 @@ extension Core {
 		Core.iterateTimers["\(self)"] = nil
 	}
 	
+	static let staticPictureVideoDevice = "StaticImage: Static picture"
+	
+	func useStaticPictureAsCamera() {
+		guard videoDevice != Core.staticPictureVideoDevice, videoDevicesList.contains(Core.staticPictureVideoDevice) else {
+			return
+		}
+		do {
+			try setVideodevice(newValue: Core.staticPictureVideoDevice)
+		} catch {
+			Log.error("Unable to select static picture as video device \(error)")
+		}
+	}
+	
 	func disableVP8() {
 		videoPayloadTypes.filter{ $0.description.lowercased().contains("vp8")}.forEach {let _ = $0.enable(enabled: false)}
 	}

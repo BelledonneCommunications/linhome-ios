@@ -27,6 +27,7 @@ class CallInProgressView : GenericCallView {
 	
 	var actionsButtonRow : UIStackView?
 	var durationLabel : UILabel?
+	private var durationTopConstraint: Constraint? = nil
 	
 	var chunkVideoOrIcon:ChunkCallVideoOrIcon?
 	var chunkNameAddress:ChunkNameAddress?
@@ -174,6 +175,11 @@ class CallInProgressView : GenericCallView {
 	}
 
 	
+	override func updateTopInsets() {
+		super.updateTopInsets()
+		durationTopConstraint?.update(offset: UIDevice.notchHeight(window: view.window) + 30)
+	}
+	
 	override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {
 		super.viewWillTransition(to: size, with: coordinator)
 		
@@ -202,7 +208,7 @@ class CallInProgressView : GenericCallView {
 	
 	func applyDurationLabelConstraints(_ make: ConstraintMaker) {
 		make.left.equalToSuperview().offset(30)
-		make.top.equalToSuperview().offset(UIDevice.notchHeight() + 30)
+		durationTopConstraint = make.top.equalToSuperview().offset(UIDevice.notchHeight(window: view.window) + 30).constraint
 	}
 	
 }

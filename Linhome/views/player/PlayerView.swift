@@ -20,6 +20,7 @@
 import UIKit
 import Foundation
 import linphonesw
+import SnapKit
 
 class PlayerView : ViewWithModel {
 	
@@ -29,6 +30,7 @@ class PlayerView : ViewWithModel {
 	var playerViewModel : PlayerViewModel?
 	var event: HistoryEvent? = nil
 	var videoView: UIView? = nil
+	private var closeTopConstraint: Constraint? = nil
 	
 	public required init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
 		super.init(nibName: nibNameOrNil,bundle: nibBundleOrNil)
@@ -66,7 +68,7 @@ class PlayerView : ViewWithModel {
 		self.view.addSubview(close)
 		close.snp.makeConstraints { (make) in
 			make.right.equalToSuperview().offset(-20)
-			make.top.equalToSuperview().offset(20+UIDevice.notchHeight())
+			closeTopConstraint = make.top.equalToSuperview().offset(20+UIDevice.notchHeight(window: view.window)).constraint
 		}
 		close.onClick {
 			close.alpha = 0.3
@@ -121,6 +123,16 @@ class PlayerView : ViewWithModel {
 				make.width.height.equalTo(iconSize)
 			}
 		}
+	}
+	
+	override func viewSafeAreaInsetsDidChange() {
+		super.viewSafeAreaInsetsDidChange()
+		closeTopConstraint?.update(offset: 20+UIDevice.notchHeight(window: view.window))
+	}
+	
+	override func viewWillLayoutSubviews() {
+		closeTopConstraint?.update(offset: 20+UIDevice.notchHeight(window: view.window))
+		super.viewWillLayoutSubviews()
 	}
 	
 	override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {

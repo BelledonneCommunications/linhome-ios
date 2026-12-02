@@ -21,6 +21,7 @@
 
 import UIKit
 import linphonesw
+import SnapKit
 
 class MainView: ViewWithModel, UIDynamicAnimatorDelegate {
 	
@@ -40,6 +41,9 @@ class MainView: ViewWithModel, UIDynamicAnimatorDelegate {
 	@IBOutlet weak var navigationTitle: UILabel!
 	@IBOutlet weak var unreadCount: UILabel!
 	
+	private var topBarHeight: Constraint? = nil
+	private var bottomBarHeight: Constraint? = nil
+	
 	var toolbarViewModel = ToolbarViewModel()
 	var tabbarViewModel = TabbarViewModel()
 	var toobarButtonClickedListener: ToobarButtonClickedListener? = nil
@@ -53,13 +57,13 @@ class MainView: ViewWithModel, UIDynamicAnimatorDelegate {
 		NavigationManager.it.mainView  = self
 		
 		topBar.snp.makeConstraints { (make) in
-			make.size.height.equalTo(UIDevice.hasNotch() ? 104 : 70)
+			topBarHeight = make.size.height.equalTo(barHeights().top).constraint
 			make.left.right.top.equalToSuperview()
 			
 		}
 		
 		bottomBar.snp.makeConstraints { (make) in
-			make.size.height.equalTo(UIDevice.hasNotch() ? 94 : 60)
+			bottomBarHeight = make.size.height.equalTo(barHeights().bottom).constraint
 			make.left.right.bottom.equalToSuperview()
 		}
 		
@@ -165,6 +169,27 @@ class MainView: ViewWithModel, UIDynamicAnimatorDelegate {
 			}
 		}
 		
+	}
+	
+	override func viewSafeAreaInsetsDidChange() {
+		super.viewSafeAreaInsetsDidChange()
+		updateBarHeights()
+	}
+	
+	override func viewWillLayoutSubviews() {
+		updateBarHeights()
+		super.viewWillLayoutSubviews()
+	}
+	
+	private func updateBarHeights() {
+		let heights = barHeights()
+		topBarHeight?.update(offset: heights.top)
+		bottomBarHeight?.update(offset: heights.bottom)
+	}
+	
+	private func barHeights() -> (top: CGFloat, bottom: CGFloat) {
+		let notch = view.safeAreaInsets.top > 24 || UIDevice.hasNotch(window: view.window)
+		return notch ? (104, 94) : (70, 60)
 	}
 	
 	override func viewWillAppear(_ animated: Bool) {

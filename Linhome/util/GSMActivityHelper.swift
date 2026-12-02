@@ -20,12 +20,14 @@
 
 import Foundation
 import CoreTelephony
+import CallKit
 
 class GSMActivityHelper : NSObject {
 	
 	static let it = GSMActivityHelper()
 	var ongoingGSMCall = MutableLiveData(false)
 	var callCenter = CTCallCenter() // Deprecated, but only alternative to avoid CallKit and comply with Chinese AppStore
+	private lazy var callObserver = CXCallObserver()
 	
 	override init () {
 		super.init()
@@ -33,6 +35,13 @@ class GSMActivityHelper : NSObject {
 		callCenter.callEventHandler = { call in
 			self.ongoingGSMCall.value = self.callCenter.currentCalls?.count ?? 0 > 0
 		}
+	}
+	
+	func otherCallInProgress() -> Bool {
+		guard CorePreferences.them.callKitEnabled else {
+			return ongoingGSMCall.value == true
+		}
+		return callObserver.calls.contains { !$0.hasEnded && !CallKitBridge.it.isOwnCall($0.uuid) }
 	}
 	
 }

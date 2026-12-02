@@ -273,7 +273,7 @@ class CallViewModel : ViewModel {
 	}
 	
 	func extendedAccept() {
-		if (GSMActivityHelper.it.ongoingGSMCall.value == true) {
+		if (GSMActivityHelper.it.otherCallInProgress()) {
 			DialogUtil.toast(textKey: "unable_to_accept_call_gsm_call_in_progress")
 		} else if (!CallKitBridge.it.requestAnswer(call)) {
 			call.extendedAccept(core : Core.get())

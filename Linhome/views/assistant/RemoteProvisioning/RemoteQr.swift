@@ -137,6 +137,7 @@ class RemoteQr: MainViewContentWithScrollableForm {
 		Core.get().nativePreviewWindowId = nil
 		Core.get().qrcodeVideoPreviewEnabled = false
 		Core.get().videoPreviewEnabled = false
+		Core.get().useStaticPictureAsCamera()
 		super.viewWillDisappear(animated)
 	}
 	

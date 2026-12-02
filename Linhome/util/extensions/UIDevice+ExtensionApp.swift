@@ -32,11 +32,17 @@ extension UIDevice {
 			AudioServicesPlaySystemSound(kSystemSoundID_Vibrate)
 		}
 	}
-	static func hasNotch() -> Bool {
+	private static let portraitTopInsetKey = "portraitTopInset"
+	
+	private static func referenceWindow(_ window: UIWindow?) -> UIWindow? {
+		return window ?? UIApplication.shared.keyWindow ?? UIApplication.shared.windows.first
+	}
+	
+	static func hasNotch(window: UIWindow? = nil) -> Bool {
 		if (UserDefaults.standard.bool(forKey: "hasNotch")) {
 			return true
 		}
-		guard #available(iOS 11.0, *), let topPadding = UIApplication.shared.keyWindow?.safeAreaInsets.top, topPadding > 24 else {
+		guard let topPadding = referenceWindow(window)?.safeAreaInsets.top, topPadding > 24 else {
 			return false
 		}
 		UserDefaults.standard.setValue(true, forKey: "hasNotch")
@@ -47,11 +53,16 @@ extension UIDevice {
 		return UIScreen.main.nativeBounds.height == 1136
 	}
 	
-	static func notchHeight() -> CGFloat {
-		guard #available(iOS 11.0, *), let topPadding = UIApplication.shared.keyWindow?.safeAreaInsets.top, let sidePadding =  UIApplication.shared.keyWindow?.safeAreaInsets.left else {
-			return 0
+	static func notchHeight(window: UIWindow? = nil) -> CGFloat {
+		let insets = referenceWindow(window)?.safeAreaInsets ?? .zero
+		if [.landscapeRight, .landscapeLeft].contains(UIDevice.current.orientation) {
+			return insets.left
 		}
-		return [.landscapeRight, .landscapeLeft].contains(UIDevice.current.orientation) ? sidePadding : topPadding
+		if insets.top > 0 {
+			UserDefaults.standard.set(Double(insets.top), forKey: portraitTopInsetKey)
+			return insets.top
+		}
+		return CGFloat(UserDefaults.standard.double(forKey: portraitTopInsetKey))
 	}
 	
 }

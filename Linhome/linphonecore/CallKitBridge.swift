@@ -50,6 +50,7 @@ final class CallKitBridge: NSObject {
 	private let provider: CXProvider
 	private let controller = CXCallController()
 	private var sessions: [Session] = []
+	private var ownCallUUIDs = Set<UUID>()
 	private var coreDelegate: CoreDelegateStub?
 	private var handledCallSinceIdle = false
 
@@ -227,6 +228,7 @@ final class CallKitBridge: NSObject {
 
 	private func reportAndDismiss(reason: CXCallEndedReason) {
 		let uuid = UUID()
+		ownCallUUIDs.insert(uuid)
 		let update = CXCallUpdate()
 		update.remoteHandle = CXHandle(type: .generic, value: Texts.appName)
 		update.localizedCallerName = Texts.get("notif_incoming_call")
@@ -248,6 +250,7 @@ final class CallKitBridge: NSObject {
 		handledCallSinceIdle = true
 		let session = Session(call: call, incoming: true)
 		sessions.append(session)
+		ownCallUUIDs.insert(session.uuid)
 		Log.info("[CallKit] reporting incoming call \(call.callLog?.callId ?? "") as \(session.uuid)")
 		provider.reportNewIncomingCall(with: session.uuid, update: update(for: call)) { [weak self] error in
 			DispatchQueue.main.async {
@@ -287,6 +290,7 @@ final class CallKitBridge: NSObject {
 		handledCallSinceIdle = true
 		let session = Session(call: call, incoming: false)
 		sessions.append(session)
+		ownCallUUIDs.insert(session.uuid)
 		let action = CXStartCallAction(call: session.uuid, handle: handle(for: call))
 		action.isVideo = call.params?.videoEnabled ?? false
 		request(action) { [weak self] in
@@ -411,6 +415,10 @@ final class CallKitBridge: NSObject {
 		}
 	}
 
+	func isOwnCall(_ uuid: UUID) -> Bool {
+		return ownCallUUIDs.contains(uuid)
+	}
+	
 	private func session(for uuid: UUID) -> Session? {
 		return sessions.first { $0.uuid == uuid && $0.endReason == nil }
 	}

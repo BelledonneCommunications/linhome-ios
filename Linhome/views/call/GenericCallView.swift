@@ -23,6 +23,7 @@ import UIKit
 import Foundation
 import linphonesw
 import SVProgressHUD
+import SnapKit
 
 class GenericCallView : ViewWithModel {
 	
@@ -30,6 +31,7 @@ class GenericCallView : ViewWithModel {
 	var callViewModel:CallViewModel?
 	var chunkTop:ChunkCallTop?
 	var callStateObserver :  MutableLiveDataOnChangeClosure<Call.State>?
+	private var chunkTopTopConstraint: Constraint? = nil
 	
 	
 	public required init(nibName nibNameOrNil: String?, bundle nibBundleOrNil: Bundle?) {
@@ -63,10 +65,24 @@ class GenericCallView : ViewWithModel {
 		chunkTop = ChunkCallTop()
 		self.view.addSubview(chunkTop!.view)
 		chunkTop!.view.snp.makeConstraints { (make) in
-			make.top.equalToSuperview().offset(UIDevice.notchHeight())
+			chunkTopTopConstraint = make.top.equalToSuperview().offset(UIDevice.notchHeight(window: view.window)).constraint
 			make.left.right.equalToSuperview()
 		}
 		
+	}
+	
+	override func viewSafeAreaInsetsDidChange() {
+		super.viewSafeAreaInsetsDidChange()
+		updateTopInsets()
+	}
+	
+	override func viewWillLayoutSubviews() {
+		updateTopInsets()
+		super.viewWillLayoutSubviews()
+	}
+	
+	func updateTopInsets() {
+		chunkTopTopConstraint?.update(offset: UIDevice.notchHeight(window: view.window))
 	}
 	
 	override func isCallView() -> Bool {
